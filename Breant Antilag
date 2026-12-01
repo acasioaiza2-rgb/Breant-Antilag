@@ -1,0 +1,188 @@
+-- BREANT ANTILAG
+-- LocalScript
+
+local Players = game:GetService("Players")
+local Lighting = game:GetService("Lighting")
+
+local player = Players.LocalPlayer
+local playerGui = player:WaitForChild("PlayerGui")
+
+-- GUI
+local GUI = Instance.new("ScreenGui")
+GUI.Name = "BreantAntiLag"
+GUI.ResetOnSpawn = false
+GUI.Parent = playerGui
+
+-- MAIN FRAME
+local Main = Instance.new("Frame")
+Main.Size = UDim2.fromOffset(280, 240)
+Main.Position = UDim2.new(0.5, -140, 0.5, -120)
+Main.BackgroundColor3 = Color3.fromRGB(15, 15, 15)
+Main.BorderSizePixel = 0
+Main.Active = true
+Main.Draggable = true
+Main.Parent = GUI
+
+local MainCorner = Instance.new("UICorner")
+MainCorner.CornerRadius = UDim.new(0, 12)
+MainCorner.Parent = Main
+
+local MainStroke = Instance.new("UIStroke")
+MainStroke.Color = Color3.fromRGB(220, 20, 40)
+MainStroke.Thickness = 2
+MainStroke.Parent = Main
+
+-- TITLE
+local Title = Instance.new("TextLabel")
+Title.Size = UDim2.new(1, 0, 0, 38)
+Title.BackgroundTransparency = 1
+Title.Text = "BREANT ANTILAG"
+Title.TextColor3 = Color3.fromRGB(255, 35, 50)
+Title.TextSize = 22
+Title.Font = Enum.Font.GothamBlack
+Title.Parent = Main
+
+local Subtitle = Instance.new("TextLabel")
+Subtitle.Size = UDim2.new(1, 0, 0, 20)
+Subtitle.Position = UDim2.fromOffset(0, 35)
+Subtitle.BackgroundTransparency = 1
+Subtitle.Text = "PERFORMANCE BOOSTER"
+Subtitle.TextColor3 = Color3.fromRGB(180, 180, 180)
+Subtitle.TextSize = 10
+Subtitle.Font = Enum.Font.Gotham
+Subtitle.Parent = Main
+
+-- BUTTON CREATOR
+local function createButton(text, y)
+    local button = Instance.new("TextButton")
+    button.Size = UDim2.new(1, -30, 0, 40)
+    button.Position = UDim2.fromOffset(15, y)
+    button.BackgroundColor3 = Color3.fromRGB(35, 35, 35)
+    button.Text = text
+    button.TextColor3 = Color3.fromRGB(255, 255, 255)
+    button.TextSize = 14
+    button.Font = Enum.Font.GothamBold
+    button.Parent = Main
+
+    local corner = Instance.new("UICorner")
+    corner.CornerRadius = UDim.new(0, 8)
+    corner.Parent = button
+
+    return button
+end
+
+local AntiLagButton = createButton("ANTI-LAG: OFF", 70)
+local GreySkyButton = createButton("GREY SKY: OFF", 120)
+local CloseButton = createButton("CLOSE GUI", 170)
+
+-- FLOATING B BUTTON
+local OpenButton = Instance.new("TextButton")
+OpenButton.Name = "BreantOpenButton"
+OpenButton.Size = UDim2.fromOffset(55, 55)
+OpenButton.Position = UDim2.new(0, 20, 0.5, -27)
+OpenButton.BackgroundColor3 = Color3.fromRGB(180, 15, 35)
+OpenButton.Text = "B"
+OpenButton.TextColor3 = Color3.fromRGB(255, 255, 255)
+OpenButton.TextSize = 25
+OpenButton.Font = Enum.Font.GothamBlack
+OpenButton.Visible = false
+OpenButton.Active = true
+OpenButton.Draggable = true
+OpenButton.Parent = GUI
+
+local Circle = Instance.new("UICorner")
+Circle.CornerRadius = UDim.new(1, 0)
+Circle.Parent = OpenButton
+
+local Border = Instance.new("UIStroke")
+Border.Color = Color3.fromRGB(255, 40, 55)
+Border.Thickness = 2
+Border.Parent = OpenButton
+
+-- ANTI-LAG
+local antiLagEnabled = false
+
+local function optimize()
+    for _, obj in ipairs(workspace:GetDescendants()) do
+        if obj:IsA("Decal") or obj:IsA("Texture") then
+            obj.Transparency = 1
+
+        elseif obj:IsA("ParticleEmitter")
+            or obj:IsA("Trail")
+            or obj:IsA("Beam")
+            or obj:IsA("Fire")
+            or obj:IsA("Smoke")
+            or obj:IsA("Sparkles") then
+            obj.Enabled = false
+
+        elseif obj:IsA("BasePart") then
+            obj.Material = Enum.Material.SmoothPlastic
+            obj.CastShadow = false
+        end
+    end
+
+    for _, effect in ipairs(Lighting:GetChildren()) do
+        if effect:IsA("PostEffect") then
+            effect.Enabled = false
+        end
+    end
+
+    local terrain = workspace:FindFirstChildOfClass("Terrain")
+    if terrain then
+        terrain.Decoration = false
+    end
+end
+
+AntiLagButton.MouseButton1Click:Connect(function()
+    antiLagEnabled = not antiLagEnabled
+
+    if antiLagEnabled then
+        optimize()
+        AntiLagButton.Text = "ANTI-LAG: ON"
+        AntiLagButton.BackgroundColor3 = Color3.fromRGB(130, 15, 30)
+    else
+        AntiLagButton.Text = "ANTI-LAG: OFF"
+        AntiLagButton.BackgroundColor3 = Color3.fromRGB(35, 35, 35)
+    end
+end)
+
+-- GREY SKY
+local greySkyEnabled = false
+local originalAmbient = Lighting.Ambient
+local originalOutdoorAmbient = Lighting.OutdoorAmbient
+local originalColorShiftTop = Lighting.ColorShift_Top
+local originalColorShiftBottom = Lighting.ColorShift_Bottom
+
+GreySkyButton.MouseButton1Click:Connect(function()
+    greySkyEnabled = not greySkyEnabled
+
+    if greySkyEnabled then
+        Lighting.Ambient = Color3.fromRGB(120, 120, 120)
+        Lighting.OutdoorAmbient = Color3.fromRGB(120, 120, 120)
+        Lighting.ColorShift_Top = Color3.fromRGB(100, 100, 100)
+        Lighting.ColorShift_Bottom = Color3.fromRGB(100, 100, 100)
+
+        GreySkyButton.Text = "GREY SKY: ON"
+        GreySkyButton.BackgroundColor3 = Color3.fromRGB(130, 15, 30)
+    else
+        Lighting.Ambient = originalAmbient
+        Lighting.OutdoorAmbient = originalOutdoorAmbient
+        Lighting.ColorShift_Top = originalColorShiftTop
+        Lighting.ColorShift_Bottom = originalColorShiftBottom
+
+        GreySkyButton.Text = "GREY SKY: OFF"
+        GreySkyButton.BackgroundColor3 = Color3.fromRGB(35, 35, 35)
+    end
+end)
+
+-- CLOSE GUI
+CloseButton.MouseButton1Click:Connect(function()
+    Main.Visible = false
+    OpenButton.Visible = true
+end)
+
+-- OPEN GUI
+OpenButton.MouseButton1Click:Connect(function()
+    Main.Visible = true
+    OpenButton.Visible = false
+end)
